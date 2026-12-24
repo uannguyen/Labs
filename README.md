@@ -128,4 +128,4 @@ Chạy được **lab phiên 3 của topic 04**: tái hiện deadlock → sửa 
 
 ---
 
-**Trạng thái:** chưa bắt đầu. Bắt đầu sau khi xong Giai đoạn A + topic 01, 02, 03.
+**Trạng thái:** đang làm phiên 1 của topic 04, bài tập ở [`mini-wallet/sql/bai-tap-sql.md`](mini-wallet/sql/bai-tap-sql.md).

@@ -1,0 +1,9 @@
+{
+  "name": "mini-wallet",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "pg": "^8.23.1",
+    "typeorm": "^1.1.4"
+  }
+}

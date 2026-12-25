@@ -128,4 +128,4 @@ Chạy được **lab phiên 3 của topic 04**: tái hiện deadlock → sửa 
 
 ---
 
-**Trạng thái:** đang làm phiên 1 của topic 04, bài tập ở [`mini-wallet/sql/bai-tap-sql.md`](mini-wallet/sql/bai-tap-sql.md).
+**Trạng thái:** xong phiên 1 và 2 của topic 04 (bài tập ở [`mini-wallet/sql/bai-tap-sql.md`](mini-wallet/sql/bai-tap-sql.md), N+1 ở [`mini-wallet/n-plus-one.mjs`](mini-wallet/n-plus-one.mjs)). Đang làm phiên 3, dừng trước phần deadlock.

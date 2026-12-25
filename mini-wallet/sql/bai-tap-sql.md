@@ -23,7 +23,7 @@
 ```sql
 select id, from_wallet_id, to_wallet_id, amount, created_at
 from transactions t
-where t.created_at > '2026-10-01' and t.created_at < '2026-11-01'
+where t.created_at >= '2026-10-01' and t.created_at < '2026-11-01'
 order by amount desc
 limit 10
 ```
@@ -33,7 +33,7 @@ limit 10
 - Đầu tiên là gom nhóm currency, count tổng ví của mỗi loại, count balance
 
 ```sql
-select currency, count(*), sum(balance)
+select currency, count(*) as tong_so, sum(balance) as tong_tien, AVG(balance) as trung_binh
 from wallets
 group by currency
 ```
@@ -41,10 +41,10 @@ group by currency
 ### 3. [Lab: tổng số dư theo user] Tính tổng số dư theo từng cặp user và currency, sắp giảm dần. Cột: id, name, currency, tong_so_du. Tự trả lời: vì sao nên GROUP BY u.id chứ không chỉ u.name?
 
 ```sql
-select u.id, sum(w.balance) as tong_so_du
+select u.id, u.name, w.currency, sum(w.balance) as tong_so_du
 from wallets w
 join users u on u.id = w.user_id
-group by u.id, u.name, w.balance
+group by u.id, w.currency
 order by tong_so_du desc
 ```
 
@@ -55,48 +55,43 @@ order by tong_so_du desc
 ### 4. Lấy lại 10 giao dịch của đề 1, thêm email người gửi và email người nhận. Phải JOIN wallets và users mỗi bảng hai lần
 
 ```sql
-select t.id, t.amount, us.email as email_gui, ur.email as email_nhan
+select t.id, t.from_wallet_id, t.to_wallet_id, t.amount, t.created_at, us.email as email_gui, ur.email as email_nhan
 from transactions t
-
-join wallets ws on ws.user_id = t.from_wallet_id
+join wallets ws on ws.id = t.from_wallet_id
 join users us on us.id = ws.user_id
-
-join wallets wr on wr.user_id = t.to_wallet_id
+join wallets wr on wr.id = t.to_wallet_id
 join users ur on ur.id = wr.user_id
-
 where t.created_at >= '2026-10-01' and t.created_at < '2026-11-01'
-order by t.amount desc
+order by amount desc
 limit 10
 ```
 
 ### 5. [Lab: top 10 user] Tìm top 10 user gửi nhiều giao dịch nhất trong tháng 10. Cột: name, so_gd, tong_gui
 
-- Count SL GD group theo from_wallet_id -> lấy được danh sách id ví
-
 ```sql
-select u.name as username, count(from_wallet_id) as so_gd, sum(t.amount) as tong_gui
+
+select u.id, u.name, count(t.id) as so_gd, sum (t.amount) as tong_gui
 from transactions t
-
 join wallets w on w.id = t.from_wallet_id
-join users u on u.id = w.user_id
-
+join users u   on u.id = w.user_id
 where t.created_at >= '2026-10-01' and t.created_at < '2026-11-01'
-group by from_wallet_id, u.name
-
-order by so_gd desc
+group by u.id
+order by so_gd desc, u.id desc
 limit 10
 ```
 
 ### 6. [Lab: GROUP BY + HAVING] Trong tháng 10, chỉ tính các giao dịch có amount >= 100000, rồi tìm user có ít nhất 5 giao dịch như vậy. Tự trả lời: điều kiện nào đặt ở WHERE, điều kiện nào đặt ở HAVING, và vì sao?
 
+- ở where là filter theo từng row, còn having là filter theo 1 rổ sau khi group lại
+
 ```sql
-select from_wallet_id
+select u.id, u.name
 from transactions t
-
-where t.created_at >= '2026-10-01' and t.created_at < '2026-11-01' and amount >= 100000
-group by t.from_wallet_id
-
-having count(from_wallet_id) >= 5
+join wallets w on w.id = t.from_wallet_id
+join users u   on u.id = w.user_id
+where t.created_at >= '2026-10-01' and t.created_at < '2026-11-01' and t.amount >= 100000
+group by u.id
+having count(t.id) >= 5
 ```
 
 ### 7. [Lab: LEFT JOIN + IS NULL] Làm hai ý
@@ -118,7 +113,7 @@ having count(t.id) = 0
 - b. Tìm user không có giao dịch nào trong tháng 10, cả gửi lẫn nhận.
 
 ```sql
-select u
+select u.id
 from users u
 left join wallets w on w.user_id = u.id
 left join transactions t on (t.from_wallet_id = w.id or t.to_wallet_id = w.id) and t.created_at >= '2026-10-01' and t.created_at < '2026-11-01'
@@ -234,7 +229,7 @@ group by w.user_id
 
 select u.id, u.name,
     COALESCE(g.so_gui, 0) as so_gui,
-    COALESCE(n.so_nhan, 0) as so_gui,
+    COALESCE(n.so_nhan, 0) as so_nhan,
     COALESCE(g.tong_gui, 0) as tong_gui,
     COALESCE(n.tong_nhan, 0) as tong_nhan
 from users u
